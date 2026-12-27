@@ -37,13 +37,13 @@ xbps-install -yu
 
 cd <path of this repo>
 # install nano and void-repo-nonfree
-for package in $(head -n 2 packages) ; do xbps-install -y "$package" ; done
+head -n 2 packages | xargs xbps-install -y
 
 # update void-repo-nonfree
 xbps-install -Sy
 
 # install everything else
-for package in $(tail -n+3 packages); do xbps-install -y "$package" ; done
+tail -n+3 packages | xargs xbps-install -y
 
 # fix for fbterm
 setcap 'cap_sys_tty_config+ep' /usr/bin/fbterm
@@ -99,6 +99,8 @@ grub-install --efi-directory=/boot/efi --no-nvram
 #    ipv6.disable=1             disable ipv6
 #    resume=UUID=<swap uuid>    for hibernation
 #    consoleblank=300           blank console after 5 minutes
+#    zswap.enabled=1            enable zswap
+#    zswap.shrinker_enabled=1   enable zswap shrinker
 # add these by editing /etc/default/grub and adding options to the end of GRUB_CMDLINE_LINUX_DEFAULT
 update-grub
 
@@ -114,7 +116,7 @@ reboot
 
 ```
 # login as root to enable services
-ln -s /etc/sv/bluetooth /var/service
+ln -s /etc/sv/bluetoothd /var/service
 ln -s /etc/sv/dbus /var/service
 ln -s /etc/sv/dhcpcd /var/service
 ln -s /etc/sv/elogind /var/service
@@ -150,3 +152,34 @@ start_niri
 # open terminal in niri and enter following for dark mode
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 ```
+
+## lxc!!!
+```
+# as root
+cd lxc
+cat packages | xargs xbps-install -y
+cp lxc-net /etc/default
+cp lxc-usernet /etc/lxc
+
+# edit /etc/lxc/lxc-usernet and replace <container user> with unprivileged user
+
+./fix_lxc-net_start.sh
+
+cd ~<container user>
+setfacl -m u:<container user subuid>:x . .local .local/share
+
+# as container user
+mkdir ~/.config/lxc
+cp default.conf ~/.config/lxc
+
+# edit ~/.config/lxc/default.conf and replace <subuid> with output of following comand:
+grep $(whoami) /etc/subuid | awk -F : '{print $2}'
+```
+
+### lxc example service (ollama (https://ollama.com))
+```
+# as user
+cd lxc/ollama
+./create_alpine_ollama_container.sh
+```
+After the above script completes, an alpine linux edge release container matching the architecture of the host named alpine-ollama-local-ai will be created and started.  It will come up with a static ip of 10.0.3.250 and ollama will start on port 11434 accessible with curl commands from the host.
