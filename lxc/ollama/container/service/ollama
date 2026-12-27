@@ -1,0 +1,42 @@
+#!/sbin/openrc-run
+name=$RC_SVCNAME
+user=ollama
+envvar='OLLAMA_HOST="0.0.0.0:11434"'
+command="/usr/bin/ollama"
+command_args="serve"
+logfile="/var/log/${name}/${name}.log"
+pidfile="/run/${name}/${name}.pid"
+
+depend() {
+	need net
+}
+
+start_pre() {
+	checkpath --directory --owner $user:$user --mode 0775 \
+		/run/$name /var/log/$name
+}
+
+start() {
+	ebegin "Starting ollama"
+	start-stop-daemon --start \
+		--user ${user} \
+		--make-pidfile \
+		--pidfile ${pidfile} \
+		--background \
+		--exec /bin/sh -- -c "${envvar} exec ${command} ${command_args} > ${logfile} 2>&1"
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping ollama"
+	start-stop-daemon --stop \
+		--pidfile ${pidfile}
+	eend $?
+}
+
+restart() {
+	ebegin "Restarting ollama"
+	svc_stop
+	svc_start
+	eend $?
+}

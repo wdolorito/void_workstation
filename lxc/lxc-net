@@ -1,0 +1,6 @@
+#
+# /etc/default/lxc-net
+#
+
+USE_LXC_BRIDGE="true"
+LXC_IPV6_ENABLE="false"

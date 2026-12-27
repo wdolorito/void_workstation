@@ -1,0 +1,5 @@
+#
+# /etc/lxc/lxc-usernet
+#
+
+<container user> veth lxcbr0 2
