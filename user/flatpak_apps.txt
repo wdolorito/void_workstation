@@ -3,11 +3,9 @@ com.google.Chrome
 com.transmissionbt.Transmission
 com.ultimaker.cura
 com.vscodium.codium
-es.danirod.Cartero
 one.ablaze.floorp
 org.filezillaproject.Filezilla
 org.freecad.FreeCAD
-org.geany.Geany
 org.gimp.GIMP
 org.gnome.Aisleriot
 org.gnome.Characters
